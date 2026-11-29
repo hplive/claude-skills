@@ -12,6 +12,8 @@ Skills for [Claude Code](https://claude.com/claude-code). Each folder is one ski
 
 - **idea-crowd-sim** — stress-test an idea with a simulated crowd: dozens of varied personas argue about it on two fake social networks (a long thread and short posts), then a report says who liked it, who hated it, why, and which angles nobody had thought of. A light, no-extra-cost take on the MiroFish/OASIS method, run with parallel subagents. For finding angles, not for deciding: every voice is the same model. No dependencies.
 
+- **remotion-motion-graphics** — motion graphics videos with [Remotion](https://www.remotion.dev) (React): rules against the generic AI-video look (easing, staggered entrances, layered backgrounds, grain), a copy-paste component library, design rules and a render-and-inspect verification loop. Not my work: copied unchanged from [haidrrrry/claude-remotion-skill](https://github.com/haidrrrry/claude-remotion-skill) (MIT, licence kept in the folder). Needs Node and Remotion.
+
 ## Install
 
 Claude Code picks up any skill folder it finds in one of these places. No command needed.
@@ -24,6 +26,7 @@ mkdir -p ~/.claude/skills
 cp -R /tmp/claude-skills/ig-human ~/.claude/skills/
 cp -R /tmp/claude-skills/brand-logo-exploration ~/.claude/skills/
 cp -R /tmp/claude-skills/idea-crowd-sim ~/.claude/skills/
+cp -R /tmp/claude-skills/remotion-motion-graphics ~/.claude/skills/
 cp -R /tmp/claude-skills/html-video ~/.claude/skills/   # then: cd ~/.claude/skills/html-video/engine && npm install
 ```
 
