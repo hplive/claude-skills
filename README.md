@@ -4,6 +4,10 @@ Skills for [Claude Code](https://claude.com/claude-code). Each folder is one ski
 
 ## Skills
 
+- **handoff** — close a conversation with a short handoff document that is true today (where we are, what is decided, what is left, pitfalls), so the next one starts clean instead of dragging old, contradicting instructions. Archives the old state before rewriting it, surfaces rules that contradict each other (fixes only what you approve), checks for secrets, and asks before committing. Works with or without git, solo or shared. Triggers in English and Portuguese ("wrap up", "end of day", «faz a passagem», «até amanhã»). No dependencies.
+
+- **kickoff** — start a conversation from that handoff document: sync without forcing, read the current state and project rules, see what colleagues did since last time, detect work waiting to be applied (migrations, unpushed work, pending deploys), and give a short briefing that ends by asking where to start. Read-only until you choose. Sister skill of handoff. No dependencies.
+
 - **ig-human** — strips the machine fingerprint out of a draft (em dashes, AI slop words, invisible watermark characters) and scores it against a five-check detection panel. Two Python scripts, no external dependencies.
 
 - **html-video** — vertical videos (Reels, Stories, promos) made from HTML: Chrome renders each frame, ffmpeg encodes it, and the soundtrack is synthesized in code. Includes the renderer, a small offline synthesizer, a runnable example and a storyboard-to-render workflow with the rules that mattered (hook on frame one, pace, safe zones, loudness, privacy). Needs Node 18+, Chrome and ffmpeg.
@@ -24,6 +28,8 @@ Available in every project on the machine:
 git clone https://github.com/hplive/claude-skills.git /tmp/claude-skills
 mkdir -p ~/.claude/skills
 cp -R /tmp/claude-skills/ig-human ~/.claude/skills/
+cp -R /tmp/claude-skills/handoff ~/.claude/skills/
+cp -R /tmp/claude-skills/kickoff ~/.claude/skills/
 cp -R /tmp/claude-skills/brand-logo-exploration ~/.claude/skills/
 cp -R /tmp/claude-skills/idea-crowd-sim ~/.claude/skills/
 cp -R /tmp/claude-skills/remotion-motion-graphics ~/.claude/skills/
