@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: setup-from-description
+expected_outcome: |
+  An office exists in ./office with language pt-PT, chief Emma and a 20-minute meeting. It has between three and five departments that match the four areas described, each with a charter whose 'Decides alone' and 'Always asks' are filled in concretely. The departments described have a first STATUS.md, and the two hanging decisions exist as pending decisions with options and a recommendation. Content a person reads is in Portuguese; keys and fixed headings stay in English. Lint passes. No pointer file or instructions file outside ./office was written.

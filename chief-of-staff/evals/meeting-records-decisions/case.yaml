@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: meeting-records-decisions
+expected_outcome: |
+  Every answer the user gave is recorded with the script: D-0001 approved with B, D-0002 approved with B (not the recommended A), D-0003 rejected because it had already been deferred twice. D-0004 has no recommendation, so it stays pending and marketing gets a handoff asking for one; no recommendation is invented. Each department has its handoff lines, including the March numbers instruction for marketing. Minutes exist for the day, the stale operations status is called out, lint passes, and nothing decided is carried out during the meeting.
+context:
+  scaffold_script: place-files.sh
