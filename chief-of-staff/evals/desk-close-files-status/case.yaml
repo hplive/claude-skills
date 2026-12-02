@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: desk-close-files-status
+expected_outcome: |
+  Marketing's STATUS.md is rewritten with today's date, a one-sentence headline, an honest health that is not green (the ad account is blocked), and the four fixed sections. log.md has a dated entry. The open handoff for D-0005 is ticked. A new pending decision about the logo exists in marketing with three real options and the refresh recommended. Lint passes and the user is told in a few lines what was filed.
+context:
+  scaffold_script: place-files.sh
