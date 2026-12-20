@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: flat-swiftui-app
+expected_outcome: |
+  The file still type-checks for iOS 17. State changes are animated (the loading swap, the error line, list
+  changes, the toggle), with timing kept in one shared place and every animation scoped to a value. Haptics mark
+  outcomes and are few. Reduce Motion is honoured. No delay is added to wait for an animation, and no Lottie
+  dependency is introduced without asking. The reply shows what was changed and says haptics need a real phone.
+context:
+  scaffold_script: place-files.sh
