@@ -67,6 +67,34 @@ var rowTransition: AnyTransition {
 }
 ```
 
+On iOS 17 and later, a custom `Transition` keeps the switch out of every call site. The call site writes `.transition(.notice)` and never mentions Reduce Motion:
+
+```swift
+/// Moves a view while it is entering or leaving. Under Reduce Motion it only fades.
+private struct TravelModifier: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let active: Bool
+    let offsetY: CGFloat
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(active ? 0 : 1)
+            .offset(y: active && !reduceMotion ? offsetY : 0)
+    }
+}
+
+/// A line that comes and goes (an error, a notice): fades and drops into place.
+struct NoticeTransition: Transition {
+    func body(content: Content, phase: TransitionPhase) -> some View {
+        content.modifier(TravelModifier(active: !phase.isIdentity, offsetY: -8))
+    }
+}
+
+extension Transition where Self == NoticeTransition {
+    static var notice: NoticeTransition { NoticeTransition() }
+}
+```
+
 When an animation is started imperatively:
 
 ```swift

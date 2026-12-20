@@ -31,6 +31,8 @@ It reads source with regular expressions, so treat the output as a map of where 
 | Something fails or is refused | An error haptic and a message that animates in, once |
 | A destructive action completes | The item animating away, so the user sees what was removed |
 
+On a project with work in progress, prefer screens nobody is changing right now, and do the pass on its own branch. A polish pass that collides with feature work gets thrown away at the merge. Recent history shows which files are hot: `git log --since="3 days ago" --name-only`.
+
 **3. Propose before changing.** Show a short table in your reply: the moment, what happens now, what you would add, and what it touches. Then do it. If the user asked you to just go ahead, skip the wait but still show the table, so they can see what changed and why.
 
 **4. Build the shared pieces first.** One place for timing and one for haptics, then use them everywhere:
@@ -41,7 +43,7 @@ It reads source with regular expressions, so treat the output as a map of where 
 
 Details and code: `references/ios.md` for SwiftUI, `references/android.md` for Compose. Read the one for the platform in front of you before writing code.
 
-**5. Apply, then check.** Build. If a simulator or emulator is available, run the changed flows. Say plainly what you could not verify: haptics cannot be felt in a simulator, and frame drops rarely show on a development machine.
+**5. Apply, then check.** Build. If a full build is not possible (no machine for that platform, or one too loaded to build safely), type-check what you can in isolation, say exactly what was and was not compiled, and leave the full build as the first thing the user does. If a simulator or emulator is available, run the changed flows. Say plainly what you could not verify: haptics cannot be felt in a simulator, and frame drops rarely show on a development machine.
 
 **6. Report** what changed, where the shared pieces live, and what the user should feel-test on a real phone.
 

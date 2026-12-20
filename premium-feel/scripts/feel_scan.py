@@ -47,7 +47,10 @@ SWIFT = {
     "delays": rx(r"Task\.sleep", r"asyncAfter\("),
 }
 # .animation(x) with no value: argument animates every change in the view and is deprecated.
-SWIFT_UNSCOPED_ANIMATION = re.compile(r"\.animation\((?![^()]*(?:\([^()]*\)[^()]*)*value\s*:)[^()]*(?:\([^()]*\)[^()]*)*\)")
+# Only the modifier counts: `TimelineView(.animation(minimumInterval: ...))` is a schedule passed as an
+# argument, so a match right after "(", "," or ":" is skipped.
+SWIFT_UNSCOPED_ANIMATION = re.compile(
+    r"(?<![(,:])(?<![(,:] )\.animation\((?![^()]*minimumInterval)(?![^()]*(?:\([^()]*\)[^()]*)*value\s*:)[^()]*(?:\([^()]*\)[^()]*)*\)")
 SWIFT_DURATION_LITERAL = re.compile(r"(?:duration|response)\s*:\s*\d*\.?\d+")
 
 KOTLIN = {
