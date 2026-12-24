@@ -3,11 +3,12 @@ name: animation-styles
 description: >-
   Show one original character doing one action in several animation styles
   (clay, cel anime, pixel art, flat vector, ink comic, feature 3D, newspaper
-  toon, low-poly, watercolour, toy bricks) so that only the style changes. Two
-  routes: drawn in code (free, repeatable, runnable ten-style example) or a
-  matched prompt pack for any image and video model. Use for "same character
-  in different styles", an animation style comparison or reel, choosing a look
-  for a mascot, app or explainer, or keeping a character consistent across styles.
+  toon, low-poly, watercolour, toy bricks, neon, crayon, sand, needle felt, tin
+  toy, rubber hose) so that only the style changes. Two routes: drawn in code
+  (free, repeatable, runnable example) or a matched prompt pack for any image and
+  video model. Use for "same character in different styles", an animation style
+  comparison or reel, choosing a look for a mascot, app or explainer, or keeping
+  a character consistent across styles.
 ---
 
 # animation-styles
@@ -33,14 +34,14 @@ Settle these before drawing or prompting. Propose answers yourself and ask only 
 - **Keep list**: 3 to 7 features that identify it *without the face*, such as a colour, a garment, a prop. Faces change most between styles; a mustard scarf does not.
 - **Action**: one continuous movement that loops. Walking is the best test: it shows weight, cloth and timing.
 - **Shot**: side view, full body, camera tracking. Same for all.
-- **Styles**: two or three to choose a look, up to ten for a showcase.
+- **Styles**: two or three to choose a look, up to ten for a showcase. Pick ones that are far apart; clay next to felt looks like a mistake.
 
 ## 3a. Route: code
 
-`example/` is a complete ten-style video of a fox courier (`preview.jpg` shows all ten):
+`example/` is a complete video of a fox courier in ten of the sixteen styles (`TL.order` picks them); `preview.jpg` shows all sixteen styles:
 
 - `rig.js`: the character, the walk and the world, as coloured polygons. **Change this for a new character.**
-- `styles.js`: ten skins that know nothing about the character.
+- `styles.js`: sixteen skins that know nothing about the character.
 - `timeline.js`: order and seconds per style. `scene.html`: draws the frame at time `t`.
 
 Copy the folder next to the user's work, then:

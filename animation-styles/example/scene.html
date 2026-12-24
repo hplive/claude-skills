@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>One character, ten styles</title>
+<title>One character, many styles</title>
 <style>
   html, body { margin: 0; background: #14101f; }
   #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
@@ -19,7 +19,7 @@
     const i = Math.min(TL.order.length - 1, Math.floor(t / TL.slot + 1e-6)), name = q.get("style") || TL.order[i];
     g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 540, 960);
     STYLES.draw(g, name, t); // t is global: the walk continues across the cut, only the skin changes
-    label.innerHTML = `<small>${TL.order.indexOf(name) + 1}</small>${STYLES.list[name].label}`;
+    label.innerHTML = `${TL.order.includes(name) ? `<small>${TL.order.indexOf(name) + 1}</small>` : ""}${STYLES.list[name].label}`;
   };
   window.ready = document.fonts.ready;
   if (q.has("play")) { document.body.style.zoom = innerHeight / 1920; const t0 = performance.now(); (function loop() { window.render(((performance.now() - t0) / 1000) % TL.duration); requestAnimationFrame(loop); })(); }

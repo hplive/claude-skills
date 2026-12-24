@@ -1,4 +1,4 @@
-// Ten skins for the same rig. A style decides how a part is painted, how often the pose is updated (step, poses per second; 0 = every frame) and the finish.
+// Sixteen skins for the same rig. A style decides how a part is painted, how often the pose is updated (step, poses per second; 0 = every frame) and the finish.
 // Nothing here knows who the character is.
 (() => {
   const { W, H, GROUND } = RIG, TAU = Math.PI * 2;
@@ -132,6 +132,68 @@
       if (p.box && !p.flat) plastic(p.box, p.color, p.id === "head" ? 20 : p.small ? 7 : 6); else { trace(g, p.pts, false); g.fillStyle = p.color; g.fill(); if (!p.flat) { g.strokeStyle = "rgba(20,10,30,.35)"; g.lineWidth = 1.4; g.stroke(); } } }
     function plastic(b, c, r) { g.save(); g.translate(b.cx, b.cy); g.rotate(b.rot); const x = -b.w / 2, y = -b.h / 2; g.shadowColor = "rgba(20,10,40,.35)"; g.shadowBlur = 5; g.shadowOffsetX = 3; g.shadowOffsetY = 4; g.beginPath(); g.roundRect(x, y, b.w, b.h, Math.min(r, b.h / 2, b.w / 2)); g.fillStyle = c; g.fill(); g.shadowColor = "transparent"; g.clip(); g.fillStyle = "rgba(20,10,40,.22)"; g.fillRect(x, y + b.h * 0.8, b.w, b.h * 0.2); g.fillStyle = "rgba(255,255,255,.5)"; g.beginPath(); g.roundRect(x + b.w * 0.14, y + b.h * 0.12, b.w * 0.5, Math.max(2, b.h * 0.07), 3); g.fill(); g.restore(); } } };
 
+
+  // ---- second set
+  const lum = (c) => { const [r, v, b] = rgb(c); return (0.3 * r + 0.59 * v + 0.11 * b) / 255; };
+  const vivid = (c, l = 0.62) => { const [r, v, b] = rgb(c), M = Math.max(r, v, b), m = Math.min(r, v, b), d = M - m; if (d < 28) return `hsl(265 70% ${l * 125}%)`; const h = M === r ? ((v - b) / d) % 6 : M === v ? (b - r) / d + 2 : (r - v) / d + 4; return `hsl(${h * 60} 100% ${l * 100}%)`; };
+
+  S.neon = { label: "Neon Lines", step: 0, draw(g, s) { // light tubes on black: a part hides what is behind it, then only its edge glows
+    g.fillStyle = "#0a0618"; g.fillRect(0, 0, W, H); g.lineJoin = "round";
+    const run = s.world.find((p) => p.id === "ground")?.scroll || 0;
+    for (const p of all(s)) { if (!p || p.id === "sky" || p.stone) continue; const pts = rounded(p.pts, 12), near = s.actor.includes(p);
+      trace(g, pts); g.fillStyle = p.flat ? vivid("#ffffff", 0.75) : "#0a0618"; g.fill(); if (p.flat) continue;
+      if (p.id === "ground") { g.save(); trace(g, pts); g.clip(); g.strokeStyle = "rgba(190,90,255,.55)"; g.lineWidth = 1.4; for (let i = -14; i < 15; i++) { const x = i * 60 - run % 60; g.beginPath(); g.moveTo(270 + (x), GROUND - 8); g.lineTo(270 + x * 3.4, H); g.stroke(); } for (let i = 1; i < 8; i++) { const y = GROUND - 8 + i * i * 4.4; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } g.restore(); }
+      const c = p.id === "ground" ? "#c46bff" : vivid(p.color, near ? 0.62 : 0.5); g.globalAlpha = near ? 1 : 0.62; g.strokeStyle = c; g.shadowColor = c; g.shadowBlur = near ? 22 : 14; g.lineWidth = near ? (p.detail ? 2 : 3.6) : 2; trace(g, pts); g.stroke();
+      if (near && !p.detail) { g.shadowBlur = 0; g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 1.1; g.stroke(); } g.shadowBlur = 0; g.globalAlpha = 1; } } };
+
+  S.crayon = { label: "Crayon Drawing", step: 8, draw(g, s, k) { // wax strokes laid in one direction per shape, spilling a little, redrawn three times in rotation
+    g.fillStyle = "#fdfaf2"; g.fillRect(0, 0, W, H); const seed = k % 3; g.lineCap = "round";
+    for (const p of all(s)) { if (!p) continue; const pts = rounded(p.pts, 10), b = bounds(p.pts), a = -0.95 + 0.7 * hash(p.id.replace(/\d/g, "")), gap = p.back ? 9 : 4.6, R = Math.hypot(Math.min(b.w, 700), Math.min(b.h, 1000)) / 2 + 8, cx = p.back ? 270 : b.cx, cy = p.back ? b.y + Math.min(b.h, 1000) / 2 : b.cy;
+      if (p.flat) { trace(g, pts); g.fillStyle = "#2a2333"; g.fill(); continue; }
+      if (!p.back || p.id !== "sky") { trace(g, pts); g.fillStyle = "#fdfaf2"; g.fill(); }
+      g.save(); trace(g, p.back ? pts : wobble(pts, p.id, 7, seed)); g.clip(); g.translate(cx, cy); g.rotate(a);
+      for (let y = -R, i = 0; y < R; y += gap, i++) { const h = hash(p.id + i + seed), h2 = hash(i + p.id + seed); g.strokeStyle = light(p.color, p.id === "sky" ? 0.25 : 0.12 * h - 0.02); g.globalAlpha = p.back ? 0.5 + 0.3 * h : 0.78 + 0.22 * h; g.lineWidth = gap * (0.75 + 0.55 * h2); g.beginPath(); g.moveTo(-R, y + 3 * h); g.quadraticCurveTo(0, y + 6 * (h2 - 0.5), R, y + 3 * h2); g.stroke(); } g.restore();
+      if (p.id !== "sky") for (let i = 0; i < 2; i++) { trace(g, wobble(pts, p.id + i, p.back ? 0 : 3.4, seed)); g.strokeStyle = light(p.color, -0.42); g.globalAlpha = 0.6; g.lineWidth = p.detail ? 1.4 : 2.6; g.stroke(); } g.globalAlpha = 1; }
+    g.save(); g.globalCompositeOperation = "lighten"; g.drawImage(wax, 0, 0, W, H); g.restore(); } };
+  const wax = texture(540, 960, (r) => { const v = r(); return [253, 250, 242, v > 0.8 ? 235 : v > 0.66 ? 110 : 0]; }); // the paper's tooth, where wax does not reach
+
+  const sandC = canvas(W, H), sandN = Float32Array.from({ length: 65536 }, (_, i) => hash("sand" + i));
+  S.sand = { label: "Sand Animation", step: 8, draw(g, s, k) { // one material, one light: the glass glows from below, more sand means darker
+    const l = sandC.getContext("2d", { willReadFrequently: true }), grey = (d) => `rgb(${255 * (1 - d)},0,0)`; l.fillStyle = grey(0.05); l.fillRect(0, 0, W, H);
+    for (const p of all(s)) { if (!p || p.id === "sky" || p.far && p.id !== "sun") continue; const pts = rounded(p.pts, 12), near = s.actor.includes(p), d = p.id === "sun" ? 0 : p.id === "ground" ? 0.72 : p.stone ? 0.5 : p.back ? 0.22 + 0.2 * (1 - lum(p.color)) : p.tree ? 0.38 : p.flat ? 0.02 : 1 - 0.38 * lum(p.color);
+      trace(l, pts); l.fillStyle = grey(d); l.fill(); if (near && !p.flat) { l.strokeStyle = grey(0.12); l.lineWidth = p.detail ? 1.5 : 3; l.stroke(); } } // a finger-drawn gap separates parts that have no colour to do it
+    const src = l.getImageData(0, 0, W, H), a = src.data, out = l.createImageData(W, H), o = out.data, n = (i) => sandN[(Math.imul(i, 2654435761) >>> 16) & 65535]; // scrambled index: a plain one shows as stripes
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const q = i + (k % 2) * 600011, dx = (n(q) - 0.5) * 7 | 0, dy = (n(q + 3001) - 0.5) * 7 | 0, X = Math.min(W - 1, Math.max(0, x + dx)), Y = Math.min(H - 1, Math.max(0, y + dy)); let d = 1 - a[(Y * W + X) * 4] / 255; d = Math.max(0, Math.min(1, d + (n(q + 5003) - 0.5) * 0.42 * (0.25 + d))); const v = 1 - 0.32 * Math.hypot(x / W - 0.5, y / H - 0.45); o[i * 4] = (255 - 197 * d) * v; o[i * 4 + 1] = (214 - 186 * d) * v; o[i * 4 + 2] = (140 - 126 * d) * v; o[i * 4 + 3] = 255; }
+    l.putImageData(out, 0, 0); g.drawImage(sandC, 0, 0, W, H); } };
+
+  S.felt = { label: "Needle Felt", step: 12, draw(g, s, k) { // wool: no clean edge anywhere, fibres cross every outline
+    const fibre = (p, pts, b, seed) => { const area = Math.min(b.w, 640) * Math.min(b.h, 420), n = Math.min(2600, area / (p.back ? 90 : 15)), by = Math.max(b.y, 0), bx = Math.max(b.x, -20), bw = Math.min(b.w, 580), bh = Math.min(b.h, H - by); g.save(); trace(g, pts); g.clip(); g.lineWidth = p.back ? 1.5 : 1; for (let i = 0; i < n; i++) { const h = hash(p.id + i), x = bx + (((bw * h - (p.scroll || 0)) % bw) + bw) % bw, y = by + bh * hash(i + p.id), a = TAU * hash(p.id + "a" + i), r = 4 + 7 * hash("r" + i); g.strokeStyle = light(p.color, 0.42 * (hash("c" + i) - 0.5)); g.globalAlpha = 0.55; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * r, y + Math.sin(a) * r, x + Math.cos(a + 1) * r * 1.4, y + Math.sin(a + 1) * r * 1.4); g.stroke(); } g.restore();
+      if (p.id === "sky") return; g.save(); g.lineWidth = 0.9; g.globalAlpha = 0.7; pts.forEach((q, i) => { const r = pts[(i + 1) % pts.length], d = Math.hypot(r[0] - q[0], r[1] - q[1]); for (let j = 0; j < Math.min(9, d / 2.2); j++) { const f = hash(p.id + i + "e" + j + seed), t = hash(j + p.id + i), a = Math.atan2(r[1] - q[1], r[0] - q[0]) + (f - 0.5) * 3, x = q[0] + (r[0] - q[0]) * t, y = q[1] + (r[1] - q[1]) * t, L = (p.small || p.detail ? 3.5 : 6) * (0.5 + f); g.strokeStyle = light(p.color, 0.3 * (t - 0.3)); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); } }); g.restore(); };
+    for (const p of all(s)) { if (!p) { shadow(g, 0.28); continue; } const pts = p.back ? p.pts : wobble(rounded(p.pts, 16), p.id, 2.4, k), b = bounds(p.pts);
+      if (p.flat) { volume(g, p, { round: 4, hi: 0.5, lo: -0.1, drop: 0 }); continue; } volume(g, { ...p, pts }, { round: 16, hi: 0.2, lo: -0.24, top: 0.1, bottom: -0.06, drop: 0.22 }); fibre(p, pts, b, k); } } };
+
+  S.tintoy = { label: "Tin Toy", step: 10, draw(g, s, k) { // pressed, printed metal: hard reflections, a seam, rivets at the joints, a key that turns
+    const metal = (p, pts, b) => { const v = b.w > b.h, l = p.back ? g.createLinearGradient(0, b.y, 0, b.y + 300) : v ? g.createLinearGradient(0, b.y, 0, b.y + b.h) : g.createLinearGradient(b.x, 0, b.x + b.w, 0); (p.back ? [[0, 0.16], [1, -0.08]] : [[0, -0.34], [0.2, 0.08], [0.33, 0.78], [0.42, 0.14], [0.72, -0.16], [0.88, 0.2], [1, -0.4]]).forEach(([o, m]) => l.addColorStop(o, light(p.color, m))); trace(g, pts); g.fillStyle = l; g.fill(); };
+    const key = s.actor.filter((p) => p.big)[0];
+    for (const p of all(s)) { if (!p) { shadow(g, 0.4, 80); if (key) { const b = bounds(key.pts), a = Math.cos(k * 0.55), x = b.x - 4, y = b.cy; g.fillStyle = "#b9a06a"; g.strokeStyle = "#4a3a22"; g.lineWidth = 1.6; g.fillRect(x - 26, y - 4, 30, 8); g.strokeRect(x - 26, y - 4, 30, 8); for (const q of [-1, 1]) { g.beginPath(); g.ellipse(x - 30, y + q * 17 * a, 8, Math.max(2.5, 15 * Math.abs(a)), 0, 0, TAU); g.fill(); g.stroke(); } } continue; }
+      const pts = rounded(p.pts, 5), b = bounds(p.pts); if (p.flat || p.stone) { trace(g, pts); g.fillStyle = p.color; g.fill(); continue; } metal(p, pts, b); if (p.id === "sky") continue;
+      trace(g, pts); g.strokeStyle = "rgba(35,24,40,.75)"; g.lineWidth = p.back ? 1.2 : 1.8; g.stroke();
+      if (p.big) { g.save(); trace(g, pts); g.clip(); g.strokeStyle = "rgba(30,20,40,.45)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(b.x, b.cy + b.h * 0.12); g.lineTo(b.x + b.w, b.cy + b.h * 0.12); g.stroke(); g.restore(); }
+      if (p.limb && p.a) { g.fillStyle = "#e9dcb8"; g.strokeStyle = "rgba(35,24,40,.8)"; g.lineWidth = 1.1; g.beginPath(); g.arc(p.a[0], p.a[1], 4, 0, TAU); g.fill(); g.stroke(); } } } };
+
+  S.rubberhose = { label: "Rubber Hose", step: 12, draw(g, s, k) { // early sound cartoons: grey paint, noodle limbs without elbows, everything bounces, old film on top
+    const G = (c, d = 0) => { const v = Math.max(0, Math.min(255, 255 * (0.1 + 0.95 * lum(c)) + d)); return css([v, v * 0.975, v * 0.92]); }, weave = (n) => (hash(n + k) - 0.5) * 2.4, u = Math.cos(s.t * TAU * 2 * (RIG.cycles || 1)), sq = 1 + 0.035 * u;
+    g.save(); g.translate(270 + weave("x"), GROUND + weave("y")); g.scale(1.02, 1.02); g.translate(-270, -GROUND);
+    for (const p of s.world) { trace(g, rounded(p.pts, 10)); g.fillStyle = G(p.color, p.back ? 34 : 14); g.fill(); if (p.tree) { g.strokeStyle = "#1b1918"; g.lineWidth = 2.4; g.stroke(); } } shadow(g, 0.3, 70);
+    g.translate(270, GROUND); g.scale(2 - sq, sq); g.translate(-270, -GROUND); g.lineCap = "round"; g.lineJoin = "round"; const A = s.actor;
+    for (let i = 0; i < A.length; i++) { const p = A[i], q = A[i + 1];
+      if (p.limb && q?.limb && p.a && q.a && Math.hypot(p.b[0] - q.a[0], p.b[1] - q.a[1]) < 1) { const c = [2 * p.b[0] - (p.a[0] + q.b[0]) / 2, 2 * p.b[1] - (p.a[1] + q.b[1]) / 2]; g.strokeStyle = "#171514"; g.lineWidth = 15; g.beginPath(); g.moveTo(...p.a); g.quadraticCurveTo(...c, ...q.b); g.stroke(); i++; continue; } // two bones become one bendy tube
+      trace(g, rounded(p.pts, 14)); g.fillStyle = p.flat ? "#171514" : p.limb ? "#2a2726" : G(p.color, 26); g.fill(); if (!p.flat) { g.strokeStyle = "#171514"; g.lineWidth = p.detail ? 1.8 : 3.4; g.stroke(); } }
+    const e = part(s, "eye"); if (e.h > 6) { g.fillStyle = "#f6f1e4"; g.strokeStyle = "#171514"; g.lineWidth = 2.6; g.beginPath(); g.ellipse(e.cx, e.cy - 5, 11, 17, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "#171514"; g.beginPath(); g.moveTo(e.cx + 3, e.cy - 1); g.ellipse(e.cx + 3, e.cy - 1, 6, 10, 0, -0.35, TAU - 1.05); g.fill(); } g.restore();
+    g.strokeStyle = "rgba(255,250,235,.35)"; g.lineWidth = 1; for (let i = 0; i < 2; i++) if (hash("s" + i + k) > 0.55) { const x = W * hash("sx" + i + (k >> 2)); g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 3, H); g.stroke(); } g.fillStyle = "rgba(20,16,14,.7)"; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(W * hash("d" + i + k), H * hash(i + "d" + k), 0.8 + 1.8 * hash(k + "r" + i), 0, TAU); g.fill(); }
+    const v = g.createRadialGradient(270, 470, 260, 270, 480, 620); v.addColorStop(0, "rgba(20,14,10,0)"); v.addColorStop(1, `rgba(20,14,10,${0.62 + 0.06 * hash("v" + k)})`); g.fillStyle = v; g.fillRect(0, 0, W, H); } };
+
+  const CLEAN = ["pixel", "vector", "lowpoly", "neon", "sand"]; // no film grain on these
   // draw(ctx, name, t): ctx is a 540x960 stage already scaled by the caller
-  globalThis.STYLES = { list: S, draw(g, name, t) { const st = S[name], k = st.step ? Math.floor(t * st.step + 1e-6) : 0, tt = st.step ? k / st.step : t; g.save(); st.draw(g, RIG.pose(tt), k); g.restore(); if (name !== "pixel" && name !== "vector" && name !== "lowpoly") { g.save(); g.globalCompositeOperation = "overlay"; g.globalAlpha = 0.6; g.drawImage(grain, 0, 0, W, H); g.restore(); } } };
+  globalThis.STYLES = { list: S, draw(g, name, t) { const st = S[name], k = st.step ? Math.floor(t * st.step + 1e-6) : 0, tt = st.step ? k / st.step : t; g.save(); st.draw(g, { ...RIG.pose(tt), t: tt }, k); g.restore(); if (!CLEAN.includes(name)) { g.save(); g.globalCompositeOperation = "overlay"; g.globalAlpha = 0.6; g.drawImage(grain, 0, 0, W, H); g.restore(); } } };
 })();

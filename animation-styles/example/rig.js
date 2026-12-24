@@ -21,7 +21,7 @@
     for (let i = 0; i <= 12; i++) { const k = ang + Math.PI / 2 + i / 12 * Math.PI; pts.push([a[0] + Math.cos(k) * r1, a[1] + Math.sin(k) * r1]); }
     for (let i = 0; i <= 12; i++) { const k = ang - Math.PI / 2 + i / 12 * Math.PI; pts.push([b[0] + Math.cos(k) * r2, b[1] + Math.sin(k) * r2]); }
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    return { id, color, pts, box: { cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2, w: len + r1 + r2, h: r1 + r2, rot: ang }, ...extra };
+    return { id, color, pts, a, b, box: { cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2, w: len + r1 + r2, h: r1 + r2, rot: ang }, ...extra };
   }
   // A soft chain (tail, scarf): spine points plus a half width for each one.
   function tube(id, color, spine, width, extra = {}) {
@@ -98,5 +98,5 @@
     tile(1, 118, (x, i) => out.push(ellipse("stone" + i, COLORS.path, x + 40 * r(i, 4), GROUND + 34 + 110 * r(i, 5), 24 + 16 * r(i, 6), 8, 0, { stone: 1 })));
     return out;
   }
-  globalThis.RIG = { W: 540, H: 960, GROUND, COLORS, scrollSpeed: CYCLES * 4 * STRIDE, pose: (t) => ({ world: world(t), actor: character(t) }) };
+  globalThis.RIG = { W: 540, H: 960, GROUND, COLORS, cycles: CYCLES, scrollSpeed: CYCLES * 4 * STRIDE, pose: (t) => ({ world: world(t), actor: character(t) }) };
 })();
