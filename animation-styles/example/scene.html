@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>One character, ten styles</title>
+<style>
+  html, body { margin: 0; background: #14101f; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  canvas { position: absolute; inset: 0; }
+  #label { position: absolute; left: 80px; top: 285px; font: 700 76px/1 "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif; color: #14101f; background: #fffaf0; padding: 24px 34px 28px; border-radius: 18px; }
+  #label small { font-weight: 600; font-size: 40px; opacity: .55; margin-right: 18px; font-variant-numeric: tabular-nums; }
+</style>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas><div id="label"></div></div>
+<script src="timeline.js"></script>
+<script src="rig.js"></script>
+<script src="styles.js"></script>
+<script>
+  // Open with ?play for a live loop, or ?play&style=ink to stay on one style.
+  const g = document.getElementById("c").getContext("2d"), label = document.getElementById("label"), q = new URLSearchParams(location.search);
+  window.render = (t) => {
+    const i = Math.min(TL.order.length - 1, Math.floor(t / TL.slot + 1e-6)), name = q.get("style") || TL.order[i];
+    g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 540, 960);
+    STYLES.draw(g, name, t); // t is global: the walk continues across the cut, only the skin changes
+    label.innerHTML = `<small>${TL.order.indexOf(name) + 1}</small>${STYLES.list[name].label}`;
+  };
+  window.ready = document.fonts.ready;
+  if (q.has("play")) { document.body.style.zoom = innerHeight / 1920; const t0 = performance.now(); (function loop() { window.render(((performance.now() - t0) / 1000) % TL.duration); requestAnimationFrame(loop); })(); }
+</script>

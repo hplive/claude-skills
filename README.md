@@ -6,6 +6,8 @@ Skills for [Claude Code](https://claude.com/claude-code). Each folder is one ski
 
 - **premium-feel** — give a native iOS (SwiftUI) or Android (Compose) app the feel of a finished product: motion on state changes and screen transitions, haptics tied to what just happened, and a Lottie animation for the few moments that deserve one. A scanner maps where the app moves, taps back and waits; the skill proposes a short list and applies it with shared timing, Reduce Motion support and no added delay. A second script checks a Lottie file for what fails on phones.
 
+- **animation-styles** — one original character, one action, ten animation styles (clay, cel anime, pixel art, flat vector, ink comic, feature 3D, newspaper toon, low-poly, watercolour, toy bricks), with only the style changing. Draw it in code for free, starting from a runnable ten-style example where swapping one file swaps the character, or generate a matched prompt pack for any image and video model. Says what makes each style read, how it fails, and which looks code only approximates. The prompt script needs `python3`; making an mp4 uses html-video.
+
 - **chief-of-staff** — run your work like a small company instead of a pile of chats: a local folder with one desk per area of work, a queue of decisions that each arrive with options and one recommendation, and a short daily or weekly meeting where you only approve, reject or defer. What you decide is handed down to each desk, so the next session there starts from your answer. Plain Markdown files and one Python script; no server, nothing leaves the machine.
 
 - **handoff** — close a conversation with a short handoff document that is true today (where we are, what is decided, what is left, pitfalls), so the next one starts clean instead of dragging old, contradicting instructions. Archives the old state before rewriting it, surfaces rules that contradict each other (fixes only what you approve), checks for secrets, and asks before committing. Works with or without git, solo or shared. Triggers in English and Portuguese ("wrap up", "end of day", «faz a passagem», «até amanhã»). No dependencies.
@@ -36,6 +38,7 @@ cp -R /tmp/claude-skills/handoff ~/.claude/skills/
 cp -R /tmp/claude-skills/kickoff ~/.claude/skills/
 cp -R /tmp/claude-skills/chief-of-staff ~/.claude/skills/
 cp -R /tmp/claude-skills/premium-feel ~/.claude/skills/
+cp -R /tmp/claude-skills/animation-styles ~/.claude/skills/
 cp -R /tmp/claude-skills/brand-logo-exploration ~/.claude/skills/
 cp -R /tmp/claude-skills/idea-crowd-sim ~/.claude/skills/
 cp -R /tmp/claude-skills/remotion-motion-graphics ~/.claude/skills/
@@ -50,4 +53,4 @@ cp -R /tmp/claude-skills/ig-human <your-repo>/.claude/skills/
 
 Then type `/ig-human` in a session, or just ask for a text to be humanized.
 
-The ig-human, chief-of-staff and premium-feel scripts need `python3`; html-video needs Node 18+, Google Chrome and ffmpeg.
+The ig-human, chief-of-staff, premium-feel and animation-styles scripts need `python3`; html-video needs Node 18+, Google Chrome and ffmpeg.
