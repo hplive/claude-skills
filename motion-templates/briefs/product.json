@@ -1,0 +1,12 @@
+{
+  "format": "product",
+  "size": "vertical",
+  "name": "Nub",
+  "tagline": "A radio for one pocket.",
+  "logo": "",
+  "theme": { "bg": "#17151F", "ink": "#FBF3EA", "accent": "#FF5B3A" },
+  "product": "assets/radio.svg",
+  "phrases": ["Small on purpose.", "One dial. No menu.", "Turn it on."],
+  "benefits": ["Fits a pocket", "Real dial", "Runs on two AAs", "Easy to repair"],
+  "words": ["Click.", "Turn.", "Listen."]
+}

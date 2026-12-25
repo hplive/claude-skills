@@ -1,0 +1,16 @@
+{
+  "format": "showreel",
+  "size": "vertical",
+  "name": "Noa Lind",
+  "role": "Motion designer",
+  "link": "noalind.example",
+  "theme": { "bg": "#1D1E22", "ink": "#EDEBE3", "accent": "#FF4B33" },
+  "phrases": ["Things should move like they mean it."],
+  "words": [
+    { "text": "Jump", "action": "jump" },
+    { "text": "Stretch", "action": "stretch" },
+    { "text": "Shiver", "action": "shake" },
+    { "text": "Drop", "action": "fall" }
+  ],
+  "labels": { "bounce": "squash, then stretch", "linear": "linear", "eased": "eased", "chain": "the tail arrives late", "dial": "pull back first" }
+}

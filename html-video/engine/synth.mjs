@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 
 const OUT = process.env.VIDEO_OUT || join(process.cwd(), "out");
-const FFMPEG = process.env.FFMPEG || "/opt/homebrew/bin/ffmpeg";
+const FFMPEG = process.env.FFMPEG || "ffmpeg";
 const SR = 48000;
 const TAU = Math.PI * 2;
 

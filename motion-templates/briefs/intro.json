@@ -1,0 +1,16 @@
+{
+  "format": "intro",
+  "size": "vertical",
+  "name": "Noa Lind",
+  "role": "Builds small apps",
+  "photo": "assets/portrait.svg",
+  "theme": { "bg": "#14172B", "ink": "#F3F0FF", "accent": "#B7F34D" },
+  "phrases": ["I make tools for people who hate *settings*.", "One small app a month."],
+  "stats": [
+    { "value": 12, "label": "apps shipped" },
+    { "value": 48, "suffix": "k", "series": [3, 8, 14, 29, 48], "label": "people use them" },
+    { "value": 0, "label": "settings screens" }
+  ],
+  "cta": "Follow along",
+  "labels": { "hello": "Hi, I'm" }
+}

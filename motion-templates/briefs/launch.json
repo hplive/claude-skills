@@ -1,0 +1,11 @@
+{
+  "format": "launch",
+  "size": "vertical",
+  "name": "Pondside",
+  "tagline": "The birds around you.",
+  "logo": "assets/pondside.svg",
+  "theme": { "bg": "#0F1A17", "ink": "#F4F0E4", "accent": "#F2B134" },
+  "phrases": ["Hold up your *phone*.", "Know who is *singing*.", "Keep the *morning*."],
+  "cards": ["Listening", "Wren", "3 birds today"],
+  "screens": ["assets/screen-listen.svg", "assets/screen-bird.svg", "assets/screen-day.svg"]
+}

@@ -1,0 +1,10 @@
+{
+  "format": "statement",
+  "size": "vertical",
+  "name": "Pondside",
+  "tagline": "The birds around you.",
+  "logo": "assets/pondside.svg",
+  "theme": { "bg": "#0F1A17", "ink": "#F4F0E4", "accent": "#F2B134" },
+  "phrases": ["You heard a *bird*.", "You looked up.", "It was already *gone*.", "The song stays."],
+  "chips": ["wren", "heron", "swift", "robin", "dawn", "marsh", "song", "teal", "hedge"]
+}
