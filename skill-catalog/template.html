@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My skills</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f4f4f0);--soft:light-dark(#55554f,#b5b5ad);--plane:light-dark(#ecece8,#2a2a28);--line:light-dark(#d8d8d4,#3d3d3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding-inline:max(4vw,16px)}
+header{padding-block:22px 18px}
+header .in{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between}
+h1{font-size:22px;font-weight:700;line-height:1.1;margin:0}
+header p{margin:0;color:var(--soft);font-size:15px}
+.ask{background:#ffe600;color:#111;padding-block:clamp(26px,4vw,48px)}
+.ask label{display:block;font-size:clamp(32px,5.4vw,52px);line-height:1.05;font-weight:500;margin-bottom:18px}
+.ask input{width:100%;height:60px;border:2px solid #111;border-radius:0;background:#fff;color:#111;font:500 18px system-ui,sans-serif;padding:0 16px}
+.ask input::placeholder{color:#6b6b60}
+.ex{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}
+.ex button{background:none;border:0;padding:0;min-height:44px;color:#111;font:inherit;text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+nav{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:2}
+nav .in{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:12px 0;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+nav a:hover{text-decoration:underline;text-underline-offset:5px}
+html{scroll-padding-top:62px}
+section{padding-block:clamp(30px,4vw,52px) 0}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:500;line-height:1.1;margin:0}
+.sub{margin:6px 0 18px;color:var(--soft)}
+.films{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
+.film{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr);gap:18px;background:var(--plane)}
+.film img{width:100%;height:100%;min-height:200px;object-fit:cover;display:block}
+.film>div{padding:16px 16px 16px 0}
+.film:last-child:nth-child(odd){grid-column:1/-1}
+h3{font-size:19px;font-weight:700;line-height:1.2;margin:0 0 6px;overflow-wrap:anywhere}
+.t{margin:0 0 6px;max-width:62ch}.w{margin:0 0 6px;color:var(--soft);max-width:62ch}
+.k{font-size:14px;color:var(--soft);margin:0}
+.say{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:12px 0 10px;background:var(--bg);padding:4px 4px 4px 12px;border:1px solid var(--line)}
+.say span{padding:6px 0}
+.say button{flex:none;min-height:44px;padding:0 14px;border:0;background:var(--ink);color:var(--bg);font:500 15px system-ui,sans-serif;cursor:pointer}
+.films+.row{margin-top:24px}.row{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) minmax(0,400px);gap:4px 28px;padding:16px 0;border-top:1px solid var(--line);align-items:start}
+.row .say{margin:0;background:var(--plane);border:0}
+.row h3{margin:0 0 4px}
+.ir{margin:34px 0 0;font-size:19px}
+.como{margin:0;padding-left:1.3em;max-width:70ch}.como li{padding:5px 0}
+details{margin:52px 0 0;background:var(--plane)}
+summary{cursor:pointer;padding:18px 0;font-weight:700;font-size:19px}
+details p{margin:0 0 14px;max-width:70ch}
+.arq{columns:4 200px;column-gap:28px;padding:0 0 24px;margin:0;list-style:none;font-size:15px}
+.arq li{break-inside:avoid;padding:3px 0;overflow-wrap:anywhere}
+#res{padding-bottom:8px}
+#res[hidden],#tudo[hidden]{display:none}
+.none{padding:8px 0 20px;max-width:62ch}
+footer{padding-block:28px 48px;color:var(--soft);font-size:15px}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+@media(max-width:900px){.films{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.row .say{margin-top:8px}}
+@media(max-width:520px){.film{grid-template-columns:112px minmax(0,1fr);gap:14px}.film img{height:auto;min-height:0;aspect-ratio:9/16;align-self:start}.film>div{padding:14px 12px 14px 0}.film .say{flex-direction:column;align-items:stretch;padding:8px 10px 10px;gap:4px}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1 id="title"></h1><p id="count"></p></div></header>
+<div class="ask"><div class="in">
+<label for="q" id="ask"></label>
+<input id="q" type="search" autocomplete="off">
+<div class="ex" id="ex"></div>
+</div></div>
+<nav id="navbox"><div class="in" id="nav"></div></nav>
+<main class="in">
+<section id="res" hidden aria-live="polite"></section>
+<div id="all"></div>
+</main>
+<footer><div class="in" id="foot"></div></footer>
+<script>
+{
+const D=/*DATA*/null;
+// Every string on the page. Override any of them with "labels" in catalog.json.
+const L=Object.assign({
+  ask:'What do you want to do?',placeholder:'e.g. review this pull request',sections:'Sections',
+  count:'{n} at hand, {a} archived. Updated {d}.',copy:'Copy',copied:'Copied',selected:'Selected',since:'Since {d}',made:'In the picture: {m}',
+  installed:'Ready in any conversation',folder:'In a folder of yours, ask for it by name',plugin:'Ready, comes from a plugin',builtin:'Built into Claude Code',wanted:'Not installed yet',
+  wantedTitle:'Worth getting',latest:'Latest arrivals',latestSub:'The most recent ones.',
+  archive:'Archived ({n})',archiveSub:'Kept on this machine but switched off, so they do not get in the way of the others. Ask Claude to bring one back by name.',
+  use:'Use {s}',install:'{s} would fit, but it is not installed',more:'The others below may also fit.',only:'It is the only one that fits.',
+  onlyArchived:'You only have that archived',none:'Nothing with those words',noneSub:'Try other words, or ask Claude which skill to use for this.',archivedHits:'Archived: {l}.',
+  foot:'After installing, creating or archiving a skill, ask Claude to update the skill catalogue.',
+  stop:'a an the of to for in on at with and or i me my want need how do make some this that it is'
+},D.labels||{});
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const put=(t,v)=>String(t).replace(/\{(\w)\}/g,(m,k)=>v[k]??m);
+const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const lang=D.lang||'en';
+const day=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString(lang,{day:'numeric',month:'short',year:'numeric'})}catch{return d}};
+document.documentElement.lang=lang;
+document.title=$('title').textContent=D.title||'My skills';
+$('ask').textContent=L.ask;$('q').placeholder=L.placeholder;$('navbox').setAttribute('aria-label',L.sections);$('foot').textContent=L.foot;
+const have=D.skills.filter(s=>s.where!=='wanted');
+const name=s=>s.name||s.id;
+const meta=s=>`<p class="k">${esc(L[s.where])}${s.since?'. '+esc(put(L.since,{d:day(s.since)})):''}</p>`;
+const say=s=>`<div class="say"><span>${esc(s.say)}</span><button type="button" data-c="${esc(s.say)}">${esc(L.copy)}</button></div>`;
+const text=s=>`<p class="t">${esc(s.for)}</p>${s.when?`<p class="w">${esc(s.when)}</p>`:''}`;
+const film=s=>`<article class="film"><img src="${D.images[s.id]}" alt="${esc(s.made||name(s))}"><div><h3>${esc(name(s))}</h3>${text(s)}${say(s)}${s.made?`<p class="k">${esc(put(L.made,{m:s.made}))}</p>`:''}${meta(s)}</div></article>`;
+const row=s=>`<article class="row"><div><h3>${esc(name(s))}</h3>${meta(s)}</div><div>${text(s)}</div>${say(s)}</article>`;
+const list=l=>{const f=l.filter(s=>D.images[s.id]),r=l.filter(s=>!D.images[s.id]);return(f.length?`<div class="films">${f.map(film).join('')}</div>`:'')+r.map(row).join('')};
+const latest=have.filter(s=>s.since).sort((a,b)=>b.since.localeCompare(a.since)).slice(0,6);
+const secs=D.sections.filter(([id])=>D.skills.some(s=>s.section===id));
+$('count').textContent=put(L.count,{n:have.length,a:D.archive.length,d:day(D.date)});
+$('all').innerHTML=secs.map(([id,t,sub])=>{const w=D.skills.filter(s=>s.section===id&&s.where==='wanted');return`<section id="s-${esc(id)}"><h2>${esc(t)}</h2><p class="sub">${esc(sub)}</p>${list(have.filter(s=>s.section===id))}${w.length?`<h3 class="ir">${esc(L.wantedTitle)}</h3>${list(w)}`:''}</section>`}).join('')
++(latest.length?`<section id="latest"><h2>${esc(L.latest)}</h2><p class="sub">${esc(L.latestSub)}</p>${latest.map(s=>`<article class="row"><h3>${esc(name(s))}</h3><p class="t">${esc(s.for)}</p><p class="k">${esc(day(s.since))}</p></article>`).join('')}</section>`:'')
++(D.archive.length?`<details id="archive"><summary class="in">${esc(put(L.archive,{n:D.archive.length}))}</summary><div class="in"><p>${esc(L.archiveSub)}</p><ul class="arq">${D.archive.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div></details>`:'');
+$('nav').innerHTML=[...secs.map(([id,t])=>['s-'+id,t]),...(latest.length?[['latest',L.latest]]:[]),...(D.archive.length?[['archive',put(L.archive,{n:D.archive.length})]]:[])].map(([i,t])=>`<a href="#${esc(i)}">${esc(t)}</a>`).join('');
+$('ex').innerHTML=(D.examples||[]).map(t=>`<button type="button">${esc(t)}</button>`).join('');
+const stop=new Set(fold(L.stop).split(' '));
+const words=t=>fold(t).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const stem=w=>w.length>5?w.slice(0,5):w;
+const index=D.skills.map(s=>({s,n:words(name(s)+' '+s.id),g:words(s.tags||''),p:words([s.for,s.when,s.say].join(' '))}));
+const hit=(l,w)=>l.includes(w)?2:l.some(x=>w.length>3&&x.startsWith(stem(w)))?1:0;
+function find(t){
+  let ws=words(t).filter(w=>!stop.has(w));if(!ws.length)ws=words(t);
+  return index.map(i=>{let v=0,c=0;for(const w of ws){const x=hit(i.n,w)+hit(i.g,w)*3+hit(i.p,w);if(x)c++;v+=x}
+    return{s:i.s,v:v*(c/(ws.length||1))*(i.s.where==='wanted'?.6:1)+(fold(t).includes(fold(i.s.id))?99:0)}}).filter(r=>r.v>0).sort((a,b)=>b.v-a.v).slice(0,5).map(r=>r.s);
+}
+self.findSkill=t=>find(t).map(s=>s.id);
+function show(){
+  const t=$('q').value.trim();$('res').hidden=!t;$('all').hidden=!!t;if(!t)return;
+  const r=find(t),a=D.archive.filter(n=>words(t).some(w=>w.length>3&&fold(n).includes(w))).slice(0,6);
+  $('res').innerHTML=(r.length?`<h2>${esc(put(r[0].where==='wanted'?L.install:L.use,{s:name(r[0])}))}</h2><p class="sub">${esc(r.length>1?L.more:L.only)}</p>${r.map(row).join('')}`:`<h2>${esc(a.length?L.onlyArchived:L.none)}</h2><p class="none">${esc(L.noneSub)}</p>`)+(a.length?`<p class="w">${esc(put(L.archivedHits,{l:a.join(', ')}))}</p>`:'');
+}
+$('q').addEventListener('input',show);
+$('ex').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('q').value=b.textContent;show()}});
+$('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;$('q').value='';show();if(a.hash==='#archive')$('archive').open=true});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.c);b.textContent=L.copied}catch{const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent=L.selected}setTimeout(()=>b.textContent=L.copy,1600)});
+}
+</script>
+</body>
+</html>
