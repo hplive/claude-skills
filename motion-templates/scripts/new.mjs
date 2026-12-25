@@ -7,8 +7,10 @@
 //   options: --size vertical|horizontal   --engine <path to html-video/engine>
 //
 // Re-running rewrites timeline.js and assets/ only. scene.html, motion.js, scenes.js and audio.mjs are
-// copied once and are then yours to change. Contacts nothing, needs no packages.
-import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from "node:fs";
+// copied once and are then yours to change. Contacts nothing, needs no packages. Screen recordings are
+// cut into frames with ffmpeg (FFMPEG=<path> if it is not on PATH).
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, rmSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { dirname, join, resolve, basename, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -26,6 +28,7 @@ const FORMATS = {
   intro: { need: ["name", "role", "phrases", "stats", "cta"], phrases: [1, 2] },
 };
 const ACTIONS = ["jump", "fall", "stretch", "squash", "spin", "shake", "grow", "shrink", "slide", "fade"];
+const VIDEO = [".mp4", ".mov", ".m4v", ".webm"], SOUNDS = ["punchy", "calm", "none"];
 const SIZES = { vertical: [1080, 1920], horizontal: [1920, 1080] };
 
 const init = opt("--init");
@@ -98,7 +101,19 @@ const asset = (p, what) => {
 };
 const C = { ...B, theme, size };
 C.logo = asset(B.logo, "logo"); C.photo = asset(B.photo, "photo"); C.product = asset(B.product, "product");
-C.screens = (B.screens || []).map((s, i) => asset(s, `screen ${i + 1}`));
+// A screen is a picture, a recording, or { file, start, speed } for part of a recording
+const clips = [];
+C.screens = (B.screens || []).map((s, i) => {
+  const o = typeof s === "string" ? { file: s } : s || {}, what = `screen ${i + 1}`;
+  if (!VIDEO.includes(extname(o.file || "").toLowerCase())) return asset(o.file, what);
+  const src = resolve(base, o.file), start = o.start ?? 0, speed = o.speed ?? 1;
+  if (!existsSync(src)) { errors.push(`${what} not found: ${src}`); return ""; }
+  if (!(start >= 0) || !(speed > 0 && speed <= 8)) { errors.push(`${what}: "start" is in seconds from 0, "speed" from above 0 to 8`); return ""; }
+  const clip = { dir: `assets/clip-${i + 1}`, frames: 0, fps: 30, speed }; clips.push({ i, what, src, start, clip }); return clip;
+});
+C.glow = B.glow !== false; C.sound = B.sound || "punchy";
+if (!SOUNDS.includes(C.sound)) errors.push(`sound must be one of: ${SOUNDS.join(", ")}`);
+if (!["launch", "statement"].includes(B.format) && B.screens?.length) warns.push(`${B.format} does not show "screens"`);
 if (B.font) C.font = { ...B.font, file: asset(B.font.file, "font") };
 if (B.format === "launch" && C.screens.length < n) warns.push(`${n - C.screens.length} phrase(s) without a screenshot: a wireframe is drawn. Use real screenshots before you publish`);
 if (B.format === "intro" && !C.photo) warns.push("no photo: initials are used instead");
@@ -126,8 +141,8 @@ const P = B.phrases;
 ({
   statement() {
     P.forEach((p, i) => {
-      const a = scene("phrase", read(p), { into: ["wipe", "push", "iris"][i % 3], text: p, invert: (n - i) % 2, place: i % 3, screen: C.screens[i] });
-      for (let k = 0; k < words(p); k++) cue(a + (i ? .15 : 0) + k * .11, "tick", .6);
+      const a = scene("phrase", read(p), { into: ["wipe", "push", "iris"][i % 3], text: p, first: !i, invert: (n - i) % 2, place: i % 3, screen: C.screens[i] });
+      if (i) for (let k = 0; k < words(p); k++) cue(a + .15 + k * .11, "tick", .6);
     });
     const a = scene("end", END + beat * 2, { into: "wipe", chips: B.chips || P.flatMap((p) => plain(p).replace(/[.,!?]/g, "").split(" ").filter((w) => w.length > 3)).slice(0, 9) });
     cue(a + 1.1, "hit", 1.2); cue(a + 1.5, "bell");
@@ -184,6 +199,20 @@ const D = resolve(dir), mine = join(D, "timeline.js");
 if (existsSync(D) && !existsSync(mine) && existsSync(join(D, "scene.html"))) die(`${D} holds another scene; choose a new folder`);
 mkdirSync(join(D, "assets"), { recursive: true });
 for (const [src, name] of copies) copyFileSync(src, join(D, "assets", name));
+// Recordings become numbered frames, only as many as the phrase is on screen, so rendering stays exact
+for (const { i, what, src, start, clip } of clips) {
+  const out = join(D, clip.dir), s = B.format === "launch" ? scenes[0].data.beats[i] : scenes[i];
+  rmSync(out, { recursive: true, force: true });
+  if (!s) continue;
+  mkdirSync(out, { recursive: true });
+  const need = (s.dur + .5) * clip.speed;
+  const r = spawnSync(process.env.FFMPEG || "ffmpeg", ["-y", "-loglevel", "error", "-ss", String(start), "-t", String(need), "-i", src, "-an", "-vf", `fps=${clip.fps},scale='min(720,iw)':-2:out_range=pc,format=yuvj420p`, "-q:v", "3", join(out, "%04d.jpg")], { encoding: "utf8" });
+  if (r.error) die(`${what} is a recording and needs ffmpeg: ${r.error.message}`);
+  clip.frames = readdirSync(out).filter((f) => f.endsWith(".jpg")).length;
+  if (r.status !== 0 || !clip.frames) die(`${what}: could not read frames from ${start} s of ${basename(src)}; is it shorter than that?\n${r.stderr.trim().split("\n")[0]}`);
+  const secs = clip.frames / clip.fps / clip.speed;
+  if (secs < s.dur - .3) console.warn(`warning: ${what} lasts ${secs.toFixed(1)} s and its phrase ${s.dur.toFixed(1)} s: the last frame is held`);
+}
 for (const f of ["scene.html", "motion.js", "scenes.js", "audio.mjs"]) if (!existsSync(join(D, f))) copyFileSync(join(ROOT, "template", f), join(D, f));
 writeFileSync(mine, `// Written by new.mjs from ${basename(briefPath)}. Edit the brief and run it again, not this file.\nglobalThis.BRIEF = ${JSON.stringify(C, null, 2)};\nglobalThis.TL = ${JSON.stringify(TL, null, 2)};\n`);
 const q = (s) => (/[^\w\/.:-]/.test(s) ? `"${s}"` : s);

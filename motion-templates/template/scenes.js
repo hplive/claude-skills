@@ -1,8 +1,8 @@
 // One function per kind of scene. Each builds its elements once and returns draw(t), t = seconds since the scene began.
 (() => {
-  const { B, TL, W, H, V, SAFE, C, FONT, HAND, WEIGHT, L, clamp, seg, lerp, E, mk, svg, svgRoot, put, px, fit, headline, logo, phone, solid } = globalThis.M;
+  const { B, TL, W, H, V, SAFE, C, FONT, HAND, WEIGHT, L, clamp, seg, lerp, E, mk, svg, svgRoot, put, px, fit, headline, logo, view, loads, phone, solid } = globalThis.M;
   const U = Math.min(W, H) / 1080, cx = W / 2, cy = V ? SAFE.y + SAFE.h / 2 : H / 2;
-  const TAU = Math.PI * 2;
+  const TAU = Math.PI * 2, SET = 9;   // SET: a time by which any headline has settled
   const label = (p, text, css) => mk(p, { fontFamily: FONT, fontWeight: 600, letterSpacing: "-.01em", whiteSpace: "nowrap", ...css }, text);
   const colors = (invert) => (invert ? { bg: C.ink, ink: C.bg } : { bg: C.bg, ink: C.ink });
   const box = (x, y, w, h) => ({ x, y, w, h });
@@ -16,11 +16,11 @@
       const pic = d.screen, area = !pic ? SAFE : V ? box(SAFE.x, SAFE.y, SAFE.w, SAFE.h * .4) : box(SAFE.x, SAFE.y, SAFE.w * .52, SAFE.h);
       const h = headline(p, d.text, area, { size: (V ? 200 : 210) * U, color: c.ink, accent: d.invert ? c.ink : C.accent, valign: pic ? (V ? "top" : "middle") : ["bottom", "middle", "top"][d.place] });
       const rule = mk(p, { left: px(SAFE.x), top: px(h.el.offsetTop - 44 * U), width: px(150 * U), height: px(12 * U), background: C.accent, transformOrigin: "0 50%" });
-      let img;
-      if (pic) { img = mk(p, { left: px(V ? W * .2 : W * .63), top: px(V ? H * .5 : H * .12), width: px(V ? W * .6 : W * .24), borderRadius: px(48 * U), boxShadow: "0 40px 90px rgba(0,0,0,.35)" }, null, "img"); img.src = pic; }
+      let img, shot;
+      if (pic) { shot = view(p, pic, { left: px(V ? W * .2 : W * .63), top: px(V ? H * .5 : H * .12), width: px(V ? W * .6 : W * .24), borderRadius: px(48 * U), boxShadow: "0 40px 90px rgba(0,0,0,.35)" }); img = shot.el; }
       return (t, dur) => {
         const drift = -18 * U * t / dur;
-        h.draw(t); h.el.style.transform = `translateY(${px(drift)})`;
+        h.draw(d.first ? SET : t); h.el.style.transform = `translateY(${px(drift)})`; if (shot) shot.draw(t);
         put(rule, 1, `translateY(${px(drift)}) scaleX(${E.expo(seg(t, .1, .7)).toFixed(3)})`);
         if (img) put(img, 1, `translateY(${px((1 - E.expo(seg(t, .15, 1.05))) * H * .6 + drift * 3)}) rotate(-3deg)`);
       };
@@ -45,7 +45,7 @@
         });
         const k = seg(t, at, at + .5), r = E.out(seg(t, at, at + .7));
         put(mark, k > 0 ? 1 : 0, `scale(${Math.max(0, E.back(k, 2.2)).toFixed(3)}) rotate(${((1 - E.out(k)) * -25).toFixed(2)}deg)`);
-        put(ring, k > 0 ? (1 - r) * .9 : 0, `scale(${(.3 + r).toFixed(3)})`);
+        put(ring, k > 0 && B.glow ? (1 - r) * .9 : 0, `scale(${(.3 + r).toFixed(3)})`);
         name.draw(t - at - .25);
         put(tag, seg(t, at + .6, at + .95), `translateY(${px((1 - E.out(seg(t, at + .6, at + 1.05))) * 30 * U)})`);
         if (url) put(url, seg(t, at + .85, at + 1.2));
@@ -55,7 +55,7 @@
     // One phone that never leaves: it turns, and the screen changes while its back is to us.
     phones(p, d) {
       p.style.background = C.bg;
-      const glow = mk(p, { inset: "-20%", background: `radial-gradient(38% 34% at 50% 50%, ${C.accent}66, transparent 100%)` });
+      const glow = mk(p, { inset: "-20%", background: `radial-gradient(38% 34% at 50% 50%, ${C.accent}66, transparent 100%)`, display: B.glow ? "block" : "none" });
       const world = mk(p, { inset: 0, perspective: px(2600 * U) });
       const ph = phone(world, (V ? 1180 : 900) * U), X = V ? cx : W * .72, Y = V ? H * .665 : H / 2;
       ph.root.style.left = px(X - ph.w / 2); ph.root.style.top = px(Y - ph.h / 2);
@@ -67,13 +67,13 @@
         let i = d.beats.length - 1; while (i > 0 && t < d.beats[i].at) i--;
         const b = d.beats[i], u = t - b.at, side = (j) => (j % 2 ? 1 : -1) * 20;
         const k = i ? E.io(seg(u, 0, TURN)) : 1, ry = i ? lerp(side(i - 1), side(i) + 360, k) : side(0);
-        ph.show(i && k < .5 ? i - 1 : i);
-        const enter = E.expo(seg(t, 0, .9)), z = 1 + (i % 2 ? .1 : 0) * E.io(seg(u, .5, 1.5)) * (1 - E.io(seg(u, b.dur - .4, b.dur)));
+        const back = i && k < .5, j0 = back ? i - 1 : i; ph.show(j0, t - d.beats[j0].at - (j0 ? TURN / 2 : 0));
+        const enter = .7 + .3 * E.out(seg(t, 0, 1)), z = 1 + (i % 2 ? .1 : 0) * E.io(seg(u, .5, 1.5)) * (1 - E.io(seg(u, b.dur - .4, b.dur)));
         ph.root.style.transform = `translateY(${px((1 - enter) * H * .35 + Math.sin(t * 1.5) * 10 * U)}) rotateX(6deg) rotateY(${(ry + Math.sin(t * .9) * 3).toFixed(2)}deg) scale(${z.toFixed(3)})`;
         heads.forEach((h, j) => {
           const v = t - d.beats[j].at, out = j < d.beats.length - 1 ? seg(v, d.beats[j].dur - .22, d.beats[j].dur) : 0;
           h.el.style.opacity = (j === i ? 1 - out : 0).toFixed(3); h.el.style.transform = `translateY(${px(-50 * U * E.in(out))})`;
-          h.draw(j ? v - .15 : v + .35);
+          h.draw(j ? v - .15 : SET);
         });
         cards.forEach((c, j) => { if (!c) return; const v = t - d.beats[j].at, q = seg(v, 1, 1.45); put(c, j === i && q > 0 ? 1 - seg(v, d.beats[j].dur - .2, d.beats[j].dur) : 0, `translateZ(${px(130 * U * E.out(q))}) translateX(${px((j % 2 ? 1 : -1) * c._out)}) scale(${Math.max(.01, E.back(q)).toFixed(3)})`); });
         glow.style.transform = `translate(${px(X - cx + Math.sin(t) * 40 * U)}, ${px(Y - H / 2)})`;
@@ -85,7 +85,7 @@
       p.style.background = C.accent;
       const n = Math.min(5, Math.max(3, B.screens.length || B.phrases.length)), h = (V ? 900 : 760) * U;
       const world = mk(p, { inset: 0, perspective: px(3000 * U) });
-      const list = Array.from({ length: n }, (_, i) => { const q = phone(world, h); q.show(i); q.root.style.left = px(cx - q.w / 2); q.root.style.top = px((V ? cy : H * .54) - h / 2); q.root.style.transformOrigin = "50% 130%"; return q; });
+      const list = Array.from({ length: n }, (_, i) => { const q = phone(world, h); q.show(i, 99); q.root.style.left = px(cx - q.w / 2); q.root.style.top = px((V ? cy : H * .54) - h / 2); q.root.style.transformOrigin = "50% 130%"; return q; });
       return (t) => list.forEach((q, i) => { const o = i - (n - 1) / 2, k = E.back(seg(t, .3 + Math.abs(o) * .05, 1.05 + Math.abs(o) * .05), 1.3); q.root.style.transform = `translateY(${px((1 - E.expo(seg(t, 0, .6))) * 300 * U)}) translateZ(${px(i * 14 * U)}) rotateZ(${(o * (n > 3 ? 13 : 17) * k + t * .8).toFixed(2)}deg)`; });
     },
 
@@ -99,7 +99,7 @@
       return (t) => {
         const rest = 44 * U * (1 + .25 * Math.sin(t * 13)) * (1 - .6 * E.io(seg(t, .75, .95)));
         flood.style.clipPath = `circle(${px(t < .95 ? rest : lerp(18 * U, r, E.io(seg(t, .95, 1.4))))} at ${px(cx)} ${px(y)})`;
-        const s = 1 + .06 * Math.sin(Math.PI * seg(t, 1.1, 1.5)); for (const h of [under, over]) { h.draw(t + .45); h.el.style.transform = `scale(${s})`; }
+        const s = 1 + .06 * Math.sin(Math.PI * seg(t, 1.1, 1.5)); for (const h of [under, over]) { h.draw(SET); h.el.style.transform = `scale(${s})`; }
       };
     },
     macro(p, d) {
@@ -235,7 +235,7 @@
       return (t) => {
         const line = E.expo(seg(t, .15, .9)), k = E.back(seg(t, 1.1, 1.55), 1.6), hh = Math.max(10 * U, lerp(10 * U, rh, k)), w = lerp(SAFE.w * line, rw, E.io(seg(t, 1.05, 1.5)));
         Object.assign(pill.style, { width: px(w), height: px(hh), top: px(bot + (rh - hh) * .5 * seg(t, 1.1, 1.5)) });
-        put(hi, 1); h.draw(t + .3); put(role, seg(t, 1.35, 1.6));
+        put(hi, 1); h.draw(SET); put(role, seg(t, 1.35, 1.6));
       };
     },
     portrait(p, d) {
@@ -298,19 +298,19 @@
     await Promise.all([...document.images].map((i) => i.decode().catch(() => { throw new Error("cannot load " + i.src); })));
     const q = new URLSearchParams(location.search);
     if (q.has("guides") && V) for (const c of ["top:0;height:250px", "bottom:0;height:340px"]) { const g = document.createElement("div"); g.style.cssText = `position:absolute;left:0;right:0;z-index:999;background:rgba(255,0,0,.25);${c}`; stage.appendChild(g); }
-    const t0 = parseFloat(q.get("t") || "0"); window.render(t0);
+    const t0 = parseFloat(q.get("t") || "0"); await window.render(t0);
     if (q.has("play")) { document.body.style.zoom = Math.min(innerHeight / H, innerWidth / W); const st = performance.now() - t0 * 1000; (function loop() { window.render(((performance.now() - st) / 1000) % TL.duration); requestAnimationFrame(loop); })(); }
     return true;
   })();
 
-  window.render = (t) => {
+  window.render = async (t) => {
     live.forEach(({ s, p, draw }, i) => {
       const on = t >= s.a && (t < s.b || (i === live.length - 1)); p.style.display = on ? "block" : "none"; if (!on) return;
       const k = s.tr ? seg(t, s.a, s.a + s.tr) : 1, next = live[i + 1]?.s, o = next?.tr && next.into === "push" ? E.io(seg(t, next.a, next.a + next.tr)) : 0;
       p.style.clipPath = k >= 1 ? "none" : s.into === "iris" ? `circle(${px((Math.hypot(W / 2, Math.max(cy, H - cy)) + 4) * E.io(k))} at 50% ${px(cy)})` : s.into === "wipe" ? `inset(0 0 0 ${((1 - E.io(k)) * 100).toFixed(3)}%)` : "none";
       p.style.transform = s.into === "push" && k < 1 ? `translateY(${((1 - E.io(k)) * 100).toFixed(3)}%)` : o ? `translateY(${(-100 * o).toFixed(3)}%)` : "none";
-      // The first scene starts already moving, so frame 0 is never empty.
-      draw(t - s.a + (i === 0 && s.kind === "phrase" ? .4 : 0), s.dur);
+      draw(t - s.a, s.dur);
     });
+    await loads();   // recordings: the renderer waits here for the exact frame
   };
 })();

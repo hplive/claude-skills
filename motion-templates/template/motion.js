@@ -67,7 +67,22 @@
     return mk(parent, { width: px(d), height: px(d), borderRadius: "28%", background: color, color: on, fontFamily: FONT, fontWeight: 900, fontSize: px(d * .6), lineHeight: px(d), textAlign: "center" }, [...B.name][0].toUpperCase());
   }
 
-  // A plain phone with real thickness. Its screen is a screenshot, or a wireframe that looks like one on purpose.
+  // Recordings: numbered frames drawn on a canvas, chosen by time alone. render() waits for loads().
+  const pending = new Set();
+  const loads = async () => { while (pending.size) await Promise.all([...pending]); };
+  function view(parent, src, css) {
+    if (typeof src === "string") { const el = mk(parent, css, null, "img"); el.src = src; return { el, draw() {} }; }
+    const el = mk(parent, css, null, "canvas"), x = el.getContext("2d"); let want = -1;
+    const draw = (t) => {
+      const n = clamp(Math.floor(t * src.speed * src.fps + 1e-4), 0, src.frames - 1); if (n === want) return; want = n;
+      const im = new Image(); im.src = `${src.dir}/${String(n + 1).padStart(4, "0")}.jpg`;
+      const job = im.decode().then(() => { if (want !== n) return; if (el.width !== im.width || el.height !== im.height) { el.width = im.width; el.height = im.height; } x.drawImage(im, 0, 0); }, () => { throw new Error("cannot load " + im.src); }).finally(() => pending.delete(job));
+      pending.add(job);
+    };
+    return { el, draw };
+  }
+
+  // A plain phone with real thickness. Its screen is a screenshot, a recording, or a wireframe that looks like one on purpose.
   function phone(parent, h) {
     const w = h * .48, r = w * .13;
     const root = mk(parent, { width: px(w), height: px(h), transformStyle: "preserve-3d" });
@@ -80,14 +95,15 @@
     const n = Math.max(1, B.screens.length, B.phrases.length);
     const views = Array.from({ length: n }, (_, i) => {
       const src = B.screens[i];
-      if (src) { const e = mk(glass, { width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }, null, "img"); e.src = src; return e; }
+      if (src) return view(glass, src, { left: 0, top: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" });
       const v = mk(glass, { inset: 0, background: "#EDEBE4" });
       const bar = (x, y, bw, bh, c) => mk(v, { left: x + "%", top: y + "%", width: bw + "%", height: bh + "%", background: c, borderRadius: px(w * .035) });
       bar(8, 9, 46, 3.4, "#B9B5A8"); bar(8, 16, 84, 24 + (i % 3) * 6, "#D2CEC2");
       for (let k = 0; k < 4; k++) bar(8, 45 + (i % 3) * 6 + k * 10, 84 - (k * 13 + i * 9) % 34, 6, "#DAD7CC");
-      return v;
+      return { el: v, draw() {} };
     });
-    return { root, w, h, show(i) { views.forEach((v, k) => { v.style.display = k === i % n ? "block" : "none"; }); } };
+    // show(i, t): screen i, t seconds into its recording if it is one
+    return { root, w, h, show(i, t = 0) { views.forEach((v, k) => { const on = k === i % n; v.el.style.display = on ? "block" : "none"; if (on) v.draw(t); }); } };
   }
 
   // Gives a flat picture real thickness by stacking it, so it can turn like an object.
@@ -101,5 +117,5 @@
     return root;
   }
 
-  globalThis.M = { B, TL, W, H, V, SAFE, C: B.theme, FONT, HAND, WEIGHT, L: B.labels || {}, clamp, seg, lerp, E, mk, svg, svgRoot, put, px, fit, headline, logo, phone, solid };
+  globalThis.M = { B, TL, W, H, V, SAFE, C: B.theme, FONT, HAND, WEIGHT, L: B.labels || {}, clamp, seg, lerp, E, mk, svg, svgRoot, put, px, fit, headline, logo, view, loads, phone, solid };
 })();
