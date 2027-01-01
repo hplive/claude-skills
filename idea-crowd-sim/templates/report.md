@@ -5,7 +5,12 @@
 ## Verdict
 <one line: who it works for, who it does not, the biggest risk>
 
-## Scoreboard
+## Different ideas
+| Round | Personas | Offered | New | Already said |
+| --- | --- | --- | --- | --- |
+| <round> | | | | |
+
+## Scoreboard (only if a group round ran)
 | Segment | −2 | −1 | 0 | +1 | +2 |
 | --- | --- | --- | --- | --- | --- |
 | <segment> | | | | | |
@@ -28,4 +33,4 @@
 2. <fake-door or pricing test>
 3. <one call with a real buyer/partner>
 
-Raw simulation: <links to seg-*.md>
+Raw simulation: <links to cards, ledger and seg-*.md>
